@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personajes de Rick and Morty</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0a0e17;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .header-title {
+            font-family: 'Creepster', cursive;
+            font-size: 3.5rem;
+            color: #00e5ff;
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+            letter-spacing: 3px;
+        }
+
+        .header-subtitle {
+            color: #b0bec5;
+            font-size: 1.1rem;
+            border-left: 3px solid #00e5ff;
+            padding-left: 15px;
+        }
+
+        .card-rick {
+            background: linear-gradient(145deg, #1a2332, #0d1520);
+            border: 1px solid #2a3a50;
+            border-radius: 16px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+            height: 100%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-rick:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 229, 255, 0.2);
+            border-color: #00e5ff;
+        }
+
+        .card-rick img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-bottom: 2px solid #2a3a50;
+            transition: transform 0.5s ease;
+        }
+
+        .card-rick:hover img {
+            transform: scale(1.03);
+        }
+
+        .card-body-rick {
+            padding: 1.2rem 1.5rem;
+            color: #e0e8f0;
+        }
+
+        .card-body-rick .card-title {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #00e5ff;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-body-rick .species {
+            font-size: 0.9rem;
+            background: #1e2a3a;
+            padding: 0.25rem 0.8rem;
+            border-radius: 20px;
+            display: inline-block;
+            color: #b0bec5;
+            border: 1px solid #2a3a50;
+        }
+
+        .card-body-rick .status-badge {
+            font-size: 0.75rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .status-alive {
+            background: #1b5e20;
+            color: #a5d6a7;
+            border: 1px solid #2e7d32;
+        }
+
+        .status-dead {
+            background: #5c1a1a;
+            color: #ef9a9a;
+            border: 1px solid #8b1a1a;
+        }
+
+        .status-unknown {
+            background: #4a2a0a;
+            color: #ffcc80;
+            border: 1px solid #6d3a0a;
+        }
+
+        .episode-count {
+            font-size: 0.8rem;
+            color: #78909c;
+            margin-top: 0.6rem;
+            border-top: 1px solid #1e2a3a;
+            padding-top: 0.6rem;
+        }
+
+        .episode-count i {
+            color: #00e5ff;
+            margin-right: 0.3rem;
+        }
+
+        #loading {
+            color: #00e5ff;
+            font-size: 1.5rem;
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        #loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #error-message {
+            background: #2a0a0a;
+            border: 1px solid #6d1a1a;
+            color: #ef9a9a;
+            padding: 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <!-- Encabezado -->
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h1 class="header-title">
+                    <i class="fas fa-rocket"></i> Rick and Morty
+                </h1>
+                <p class="header-subtitle d-inline-block">Personajes del multiverso</p>
+            </div>
+        </div>
+
+        <div id="character-container" class="row g-4">
+        </div>
+
+        <div id="loading" class="col-12 text-center">
+            <i class="fas fa-spinner"></i> Cargando personajes...
+        </div>
+
+        <div id="error-message" class="col-12 text-center">
+            <i class="fas fa-exclamation-triangle"></i> 
+            <span id="error-text">Hubo un error al cargar los datos. Por favor, intenta nuevamente.</span>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    
+    <script>
+    
+        function renderCharacterCards(characters) {
+            const container = document.getElementById('character-container');
+            container.innerHTML = ''; 
+
+        
+            if (!characters || characters.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center text-light">
+                        <p>No se encontraron personajes.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            characters.forEach(character => {
+             
+                let statusClass = 'status-unknown';
+                let statusText = 'Desconocido';
+                if (character.status.toLowerCase() === 'alive') {
+                    statusClass = 'status-alive';
+                    statusText = 'Vivo';
+                } else if (character.status.toLowerCase() === 'dead') {
+                    statusClass = 'status-dead';
+                    statusText = 'Muerto';
+                }
+
+               
+                const cardHtml = `
+                    <div class="col-lg-3 col-md-4 col-sm-6 col-12">
+                        <div class="card-rick">
+                            <img src="${character.image}" alt="${character.name}" loading="lazy">
+                            <div class="card-body-rick">
+                                <h5 class="card-title">${character.name}</h5>
+                                <p class="species"><i class="fas fa-dna"></i> ${character.species}</p>
+                                <div>
+                                    <span class="status-badge ${statusClass}">
+                                        <i class="fas fa-circle" style="font-size: 0.5rem; margin-right: 4px;"></i>
+                                        ${statusText}
+                                    </span>
+                                </div>
+                                <div class="episode-count">
+                                    <i class="fas fa-film"></i> ${character.episode ? character.episode.length : 0} episodios
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+   
+        async function fetchAndRenderCharacters() {
+            const loadingElement = document.getElementById('loading');
+            const errorElement = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+
+            try {
+                loadingElement.style.display = 'block';
+                errorElement.style.display = 'none';
+
+                const response = await fetch('https://rickandmortyapi.com/api/character');
+
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+           
+                if (!data || !data.results || data.results.length === 0) {
+                    throw new Error('No se encontraron personajes en la respuesta.');
+                }
+
+                
+                const characters = data.results.slice(0, 20);
+                
+               
+                loadingElement.style.display = 'none';
+                renderCharacterCards(characters);
+
+            } catch (error) {
+               
+                loadingElement.style.display = 'none';
+                errorElement.style.display = 'block';
+                errorText.textContent = `Error: ${error.message}`;
+                console.error('Error al consumir la API:', error);
+            }
+        }
+
+
+        document.addEventListener('DOMContentLoaded', fetchAndRenderCharacters);
+    </script>
+</body>
+</html>
